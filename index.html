@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>ord1nat000v — Twitch commands</title>
+<style>
+:root{
+  --bg:#080808;--panel:#111;--panel-hi:#171717;--line:#292929;
+  --white:#eee;--muted:#888;--dim:#555;--accent:#d8d8d8;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.12;
+ background:repeating-linear-gradient(to bottom,transparent 0 3px,rgba(255,255,255,.035) 4px,transparent 5px)}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;opacity:.12;
+ background:radial-gradient(ellipse at center,transparent 25%,#000 100%)}
+.layout{min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:218px;padding:28px 16px;background:#0d0d0d;border-right:1px solid var(--line);z-index:6}
+.brand{font-family:Georgia,serif;font-size:21px;letter-spacing:3px;font-weight:bold;margin:3px 8px 5px}
+.brand-sub{font-size:9px;letter-spacing:3px;color:var(--dim);margin:0 8px 38px}
+.nav-title{margin:25px 9px 10px;color:#626262;font-size:9px;letter-spacing:2px;font-weight:bold}
+.nav{display:flex;align-items:center;gap:12px;padding:12px 11px;margin:4px 0;color:#aaa;text-decoration:none;font-size:12px;border:1px solid transparent}
+.nav.active{background:#181818;border-color:#303030;color:#fff}
+.nav-icon{width:18px;text-align:center;color:#ddd;font-size:15px}
+.sidebar-bottom{position:absolute;left:25px;bottom:24px;color:#494949;font:10px/1.8 monospace;letter-spacing:1.5px}
+main{margin-left:218px;max-width:1450px;padding:34px 5.5% 65px}
+.topline{display:flex;justify-content:space-between;align-items:center;color:#686868;font:10px monospace;letter-spacing:2px}
+.live{display:flex;align-items:center;gap:9px}
+.live:before{content:"";width:6px;height:6px;border-radius:50%;background:#eee;box-shadow:0 0 8px #fff}
+.profile{display:flex;align-items:center;justify-content:center;gap:24px;margin:54px auto 43px;text-align:left}
+.avatar{width:116px;height:116px;border-radius:50%;object-fit:cover;object-position:center;border:2px solid #eee;filter:grayscale(1);background:#000;box-shadow:0 0 0 7px #ffffff08,0 0 35px #ffffff12}
+.identity h1{font:700 clamp(25px,4vw,39px)/1.05 Georgia,'Times New Roman',serif;letter-spacing:1px;margin:0;text-transform:lowercase}
+.identity p{font:10px monospace;letter-spacing:3px;color:#777;margin:10px 0 0}
+.identity p span{color:#ddd}
+.divider{width:100%;height:1px;background:linear-gradient(90deg,#555,transparent);margin:0 0 29px}
+.tools{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px}
+.section-heading{font:700 17px Georgia,serif;letter-spacing:1px}
+.section-heading small{font:10px monospace;letter-spacing:2px;color:#777;margin-left:10px}
+.search{width:min(360px,48%);position:relative}
+.search input{width:100%;background:#111;border:1px solid #303030;padding:12px 14px 12px 39px;color:#eee;border-radius:2px;font-size:12px;outline:none}
+.search input:focus{border-color:#777}
+.search:before{content:"⌕";position:absolute;left:13px;top:7px;color:#aaa;font-size:21px}
+.featured{display:grid;grid-template-columns:1fr auto;align-items:center;gap:18px;background:#141414;border:1px solid #383838;border-left:2px solid #eee;padding:17px 18px;margin-bottom:28px}
+.feature-label{font:9px monospace;letter-spacing:2px;color:#858585;margin-bottom:9px}
+.command-name{font:700 16px/1.2 Consolas,Monaco,monospace;letter-spacing:.3px;color:#f5f5f5}
+.description{margin-top:5px;color:#909090;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.copy{border:1px solid #454545;background:#202020;color:#eee;padding:9px 13px;font:10px monospace;letter-spacing:1px;cursor:pointer;white-space:nowrap}
+.copy:hover{background:#333;border-color:#888}
+.folder{border:1px solid var(--line);background:linear-gradient(145deg,#121212,#0e0e0e);padding:17px 18px 10px}
+.folder-head{display:flex;align-items:center;justify-content:space-between;padding:0 0 14px;border-bottom:1px solid #303030;margin-bottom:5px}
+.folder-title{font:700 13px Georgia,serif;letter-spacing:1px}
+.folder-count{font:10px monospace;letter-spacing:1px;color:#888}
+.row{display:flex;align-items:center;gap:14px;padding:13px 4px;border-bottom:1px solid #242424;min-width:0}
+.row:last-child{border-bottom:0}
+.row:hover .command-name{color:#fff;text-shadow:0 0 10px #ffffff40}
+.row-main{min-width:0;flex:1}
+.row .command-name{font-size:13px}
+.alias{display:inline-block;margin-left:9px;color:#777;font:11px Consolas,Monaco,monospace;letter-spacing:0}
+.row .description{font-size:11px;margin-top:4px}
+.row .copy{padding:7px 10px}
+.empty{display:none;text-align:center;padding:40px;color:#777;font:11px monospace;letter-spacing:2px}
+.footer{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #252525;margin-top:34px;padding-top:14px;color:#555;font:9px monospace;letter-spacing:2px}
+.footer strong{color:#aaa;font-weight:normal}
+@media(max-width:760px){
+ .sidebar{width:59px;padding:20px 6px}.brand{font-size:0;margin:3px 8px 38px}.brand:after{content:"Ø";font:22px Georgia}.brand-sub,.nav-title,.nav span,.sidebar-bottom{display:none}
+ .nav{justify-content:center;padding:12px 2px}.nav-icon{font-size:17px}
+ main{margin-left:59px;padding:23px 17px 48px}
+ .profile{margin:42px auto 33px;gap:17px}.avatar{width:88px;height:88px}
+ .tools{align-items:stretch;flex-direction:column}.search{width:100%}
+}
+@media(max-width:470px){
+ main{padding:18px 11px 38px}.topline{font-size:8px;letter-spacing:1px}
+ .profile{justify-content:flex-start;margin:35px 0 29px}.avatar{width:75px;height:75px}
+ .identity h1{font-size:25px}.identity p{font-size:8px;letter-spacing:2px}
+ .featured{padding:14px 12px;gap:9px}.copy{padding:8px 9px}
+ .folder{padding:13px 10px 7px}.row{gap:9px;padding:12px 1px}.row .command-name{font-size:12px}.row .description{font-size:10px}
+ .footer{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand">ORD1NAT</div>
+  <div class="brand-sub">AFTER DARK</div>
+  <div class="nav-title">МЕНЮ</div>
+  <a class="nav active" href="#commands"><span class="nav-icon">▤</span><span>Команды чата</span></a>
+  <a class="nav" href="#statistics"><span class="nav-icon">◷</span><span>Статистика</span></a>
+  <a class="nav" href="#profile"><span class="nav-icon">◉</span><span>Профиль</span></a>
+  <div class="nav-title">СОЦСЕТИ</div>
+  <a class="nav" href="https://www.twitch.tv/ord1nat000v" target="_blank" rel="noreferrer"><span class="nav-icon">◌</span><span>Twitch</span></a>
+  <div class="sidebar-bottom">NO SIGNAL<br>NO FEELING<br>JUST STREAMING</div>
+</aside>
+<main>
+  <div class="topline"><span class="live">STREAM STATUS / ONLINE</span><span>BLACK &amp; WHITE EDITION</span></div>
+  <section class="profile" id="profile">
+    <img class="avatar" src="data:image/webp;base64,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" alt="Аватар ord1nat000v">
+    <div class="identity">
+      <h1>ord1nat000v</h1>
+      <p><span>TWITCH</span> / CHAT COMMANDS</p>
+    </div>
+  </section>
+  <div class="divider"></div>
+  <section id="commands">
+    <div class="tools">
+      <div class="section-heading">КОМАНДЫ <small>— CHAT DATABASE</small></div>
+      <div class="search"><input id="search" type="search" placeholder="Поиск команды или описания..." autocomplete="off"></div>
+    </div>
+    <div class="featured" id="sens">
+      <div><div class="feature-label">ЗАКРЕПЛЁННАЯ КОМАНДА / SETTINGS</div><div class="command-name">!sens</div><div class="description">dpi - 800 | sens - 0.8 | zoom - 1</div></div>
+      <button class="copy" data-copy="!sens">COPY</button>
+    </div>
+    <div class="folder" id="folder">
+      <div class="folder-head"><div class="folder-title">БЕЗ ПАПКИ</div><div class="folder-count" id="plainCount">12 COMMANDS</div></div>
+      <div id="rows"></div>
+    </div>
+    <div class="folder" id="statistics" style="margin-top:16px">
+      <div class="folder-head"><div class="folder-title">СТАТИСТИКА</div><div class="folder-count" id="statsCount">07 COMMANDS</div></div>
+      <div id="statsRows"></div>
+    </div>
+    <div class="empty" id="empty">КОМАНДЫ НЕ НАЙДЕНЫ / NOT FOUND</div>
+  </section>
+  <footer class="footer"><span>ORD1NAT000V // AFTER DARK</span><span>CHAT COMMANDS <strong>·</strong> 2026</span></footer>
+</main>
+</div>
+<script>
+const commands = [
+ ["!loxti9","виталик 😈😈😈"],
+ ["!hom1s","добряк"],
+ ["!ord1nat000v","Ординатов ты когда прыгаешь вчера когда варити например сделал кз лето и когда девушки тогда по кайфу ну не другое лето прыжок со стрейфом с девушками например ? by.ackewali132"],
+ ["!КАВАЛЬНЫЙ","nobody154kot"],
+ ["!kirillirik_","от его стрейфов намокают девочки (и мальчики тоже)"],
+ ["!vilka","некий дотер в кз"],
+ ["!zakhar_edgebug","ayogima 😎😂"],
+ ["!fleyoff","красавчик, тигр лев"],
+ ["!monitor","1 - TITAN ARMY N27SH2 (240HZ)  2 - ARDOR AF24H1 (144HZ)"],
+ ["!res","1440x1080"],
+ ["!keyboard","aula win 68 he lrt - 0.2 all"],
+ ["!mouse","MCHOUSE A7 V2 PRO"]
+];
+const statistics = [
+ ["!top","Shows the top 10 users by message count.","!топ"],
+ ["!topday","Shows the top 10 users by message count for the day.","!топдня"],
+ ["!watchtop","Shows the top 10 users by watch streak.","!streaktop"],
+ ["!followage","Shows how long a user has been following this channel."],
+ ["!myfirst","Shows the user's first message in the chat."],
+ ["!usertop","Shows the user's rank in the leaderboard by messages."],
+ ["!watchtime","Shows how long a viewer spent in chat."]
+];
+const rows=document.getElementById("rows");
+const statsRows=document.getElementById("statsRows");
+const search=document.getElementById("search");
+const folder=document.getElementById("folder");
+const statsFolder=document.getElementById("statistics");
+const featured=document.getElementById("sens");
+const empty=document.getElementById("empty");
+const plainCount=document.getElementById("plainCount");
+const statsCount=document.getElementById("statsCount");
+
+function makeRow(name,desc,alias){
+ const row=document.createElement("div");row.className="row";
+ const main=document.createElement("div");main.className="row-main";
+ const title=document.createElement("div");title.className="command-name";
+ title.textContent=name;
+ if(alias){
+   const a=document.createElement("span");a.className="alias";a.textContent=alias;title.append(a);
+ }
+ const description=document.createElement("div");description.className="description";description.textContent=desc;
+ main.append(title,description);
+ const button=document.createElement("button");button.className="copy";button.dataset.copy=name;button.textContent="COPY";
+ row.append(main,button);return row;
+}
+function render(){
+ const q=search.value.toLowerCase().trim();
+ rows.innerHTML="";statsRows.innerHTML="";
+ const filtered=commands.filter(c=>(c[0]+" "+c[1]).toLowerCase().includes(q));
+ const filteredStats=statistics.filter(c=>(c[0]+" "+(c[2]||"")+" "+c[1]).toLowerCase().includes(q));
+ filtered.forEach(c=>rows.append(makeRow(c[0],c[1])));
+ filteredStats.forEach(c=>statsRows.append(makeRow(c[0],c[1],c[2])));
+ const showSens=("!sens dpi - 800 sens - 0.8 zoom - 1").toLowerCase().includes(q);
+ featured.style.display=showSens?"grid":"none";
+ folder.style.display=filtered.length?"block":"none";
+ statsFolder.style.display=filteredStats.length?"block":"none";
+ plainCount.textContent=String(filtered.length).padStart(2,"0")+" COMMANDS";
+ statsCount.textContent=String(filteredStats.length).padStart(2,"0")+" COMMANDS";
+ empty.style.display=(filtered.length||filteredStats.length||showSens)?"none":"block";
+}
+async function copyText(value,button){
+ try{await navigator.clipboard.writeText(value)}
+ catch(e){const t=document.createElement("textarea");t.value=value;document.body.append(t);t.select();document.execCommand("copy");t.remove()}
+ const old=button.textContent;button.textContent="COPIED";setTimeout(()=>button.textContent=old,1000);
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(b)copyText(b.dataset.copy,b)});
+search.addEventListener("input",render);render();
+</script>
+</body>
+</html>
